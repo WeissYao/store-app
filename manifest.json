@@ -1,1 +1,17 @@
-
+{
+  "name": "童話寓言故事機",
+  "short_name": "故事機",
+  "start_url": "/store-app/",
+  "scope": "/store-app/",
+  "display": "standalone",
+  "background_color": "#FFFDF7",
+  "theme_color": "#FF9A8B",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3389/3389081.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
