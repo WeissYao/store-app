@@ -516,13 +516,15 @@
       // 優先使用環境自動注入的空字串金鑰；若部署於外部手機則讀取使用者儲存的金鑰
       const userSavedKey = localStorage.getItem(API_KEY_STORAGE) || '';
       const apiKey = userSavedKey;
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
       const payload = {
         contents: [{ parts: [{ text: userPrompt }] }],
         systemInstruction: { parts: [{ text: systemPrompt }] },
         generationConfig: {
           responseMimeType: 'application/json',
+          maxOutputTokens: 2048,
+          thinkingConfig: { thinkingBudget: 0 },
           responseSchema: {
             type: 'OBJECT',
             properties: {
