@@ -18,7 +18,6 @@
       color: #292524;
       -webkit-tap-highlight-color: transparent;
     }
-    /* 自訂捲軸讓閱讀更柔和 */
     ::-webkit-scrollbar {
       width: 6px;
     }
@@ -36,6 +35,16 @@
     .animate-float {
       animation: floatSlow 3s ease-in-out infinite;
     }
+    /* 故事段落標準童書排版：首行空兩格、段落間距清晰 */
+    #reader-body p {
+      text-indent: 2em;
+      margin-bottom: 1.15em;
+      line-height: 1.95;
+      letter-spacing: 0.02em;
+    }
+    #reader-body p:last-child {
+      margin-bottom: 0;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col max-w-2xl mx-auto shadow-sm bg-[#FDFBF7]">
@@ -52,7 +61,6 @@
           <p class="text-xs text-stone-500 font-medium">專屬寶貝的 AI 親子共讀小書櫃</p>
         </div>
       </div>
-      <!-- 設定 API Key 小按鈕（供匯出到手機獨立使用時設定） -->
       <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-amber-100/70 hover:bg-amber-200/70 text-amber-800 text-xs font-bold flex items-center gap-1 transition active:scale-95" title="手機獨立執行金鑰設定">
         <span>⚙️</span>
         <span class="hidden sm:inline">金鑰設定</span>
@@ -111,13 +119,13 @@
             <div class="font-bold text-stone-800 text-sm">⏱️ 3 分鐘</div>
             <div class="text-xs text-stone-500 mt-0.5">短篇小品</div>
           </button>
-          <button type="button" data-value="5分鐘 (約750字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-center transition active:scale-98">
-            <div class="font-bold text-stone-800 text-sm">⏱️ 5 分鐘</div>
-            <div class="text-xs text-stone-500 mt-0.5">適中篇幅</div>
+          <button type="button" data-value="5分鐘 (約750字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-center transition active:scale-98">
+            <div class="font-bold text-emerald-900 text-sm">⏱️ 5 分鐘 ✓</div>
+            <div class="text-xs text-emerald-700 mt-0.5">適中篇幅</div>
           </button>
-          <button type="button" data-value="10分鐘 (約1250字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-center transition active:scale-98">
-            <div class="font-bold text-emerald-900 text-sm">⏱️ 10 分鐘 ✓</div>
-            <div class="text-xs text-emerald-700 mt-0.5">完整長篇</div>
+          <button type="button" data-value="10分鐘 (約1250字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-center transition active:scale-98">
+            <div class="font-bold text-stone-800 text-sm">⏱️ 10 分鐘</div>
+            <div class="text-xs text-stone-500 mt-0.5">完整長篇</div>
           </button>
         </div>
       </div>
@@ -185,13 +193,13 @@
       <div id="loading-card" class="hidden bg-white p-8 rounded-3xl border border-amber-200 text-center space-y-4 shadow-sm">
         <div class="text-5xl animate-float">🧚‍♀️</div>
         <h3 class="text-base font-extrabold text-amber-900">故事小精靈正在編織童話中...</h3>
-        <p id="loading-subtext" class="text-xs text-stone-500 leading-relaxed">正在為 5–6 歲寶貝量身打造生動擬聲詞與溫馨啟示，請稍候約 10～15 秒</p>
+        <p id="loading-subtext" class="text-xs text-stone-500 leading-relaxed">正在為寶貝量身打造生動擬聲詞與溫馨啟示，請稍候...</p>
         <div class="w-48 h-2 bg-amber-100 rounded-full mx-auto overflow-hidden">
           <div class="h-full bg-amber-500 rounded-full animate-pulse w-2/3"></div>
         </div>
       </div>
 
-      <!-- 錯誤訊息提示框（絕不使用 alert） -->
+      <!-- 錯誤訊息提示框 -->
       <div id="error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-2xl text-sm space-y-2">
         <div class="font-bold flex items-center gap-1.5">
           <span>⚠️</span>
@@ -202,7 +210,7 @@
 
     </section>
 
-    <!-- ==================== 頁面 2：故事閱讀器（生成後或點擊書櫃開啟） ==================== -->
+    <!-- ==================== 頁面 2：故事閱讀器 ==================== -->
     <section id="view-reader" class="hidden space-y-4">
       <!-- 頂部控制列 -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-amber-100 shadow-sm">
@@ -241,8 +249,8 @@
           <p id="reader-date" class="text-xs text-stone-400"></p>
         </div>
 
-        <!-- 故事內文 -->
-        <div id="reader-body" class="text-base text-stone-700 leading-loose space-y-4 whitespace-pre-line"></div>
+        <!-- 故事內文（由 JS 自動整理為獨立 <p> 段落） -->
+        <div id="reader-body" class="text-base text-stone-700"></div>
 
         <!-- 給寶貝的小啟示 -->
         <div class="bg-amber-50/90 border border-amber-200/80 p-4 rounded-2xl space-y-1.5">
@@ -264,9 +272,8 @@
       </article>
     </section>
 
-    <!-- ==================== 頁面 3：故事書櫃（累積紀錄） ==================== -->
+    <!-- ==================== 頁面 3：故事書櫃 ==================== -->
     <section id="view-library" class="hidden space-y-4">
-      <!-- 書櫃統計與匯出列 -->
       <div class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm flex items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-black text-stone-800">📚 寶貝的故事累積寶庫</h2>
@@ -294,7 +301,7 @@
 
   </main>
 
-  <!-- ==================== 金鑰設定彈窗（供下載到手機獨立執行時使用） ==================== -->
+  <!-- ==================== 金鑰設定彈窗 ==================== -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
@@ -302,8 +309,7 @@
         <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold">✕</button>
       </div>
       <p class="text-xs text-stone-600 leading-relaxed">
-        在目前預覽視窗中<strong>無需填寫</strong>即可直接生成故事！<br/>
-        若未來您將此網頁部署並安裝到 Android 手機桌面獨立使用，請貼上免費申請的 <strong>Gemini API Key</strong>（會自動保存在手機中）：
+        請貼上免費申請的 <strong>Gemini API Key</strong>（會自動保存在本機瀏覽器空間中）：
       </p>
       <input
         id="user-api-key"
@@ -328,7 +334,7 @@
 
     let selectedOptions = {
       age: '5–6歲 (學齡前寓言)',
-      duration: '10分鐘 (約1250字)',
+      duration: '5分鐘 (約750字)',
       category: '情緒管理'
     };
 
@@ -338,15 +344,14 @@
     let currentFilter = '全部';
     let isSpeaking = false;
 
-    // 預設第一篇範例故事（讓初次打開書櫃時就有內容可體驗）
     const WELCOME_STORY = {
       id: 'welcome-sample-1',
       title: '《愛生氣的刺蝟與吹泡泡的豬小弟》',
       age: '5–6歲 (學齡前寓言)',
-      duration: '10分鐘 (約1250字)',
+      duration: '5分鐘 (約750字)',
       category: '情緒管理',
       createdAt: '內建精選範例故事',
-      content: `在太陽花草原的邊緣，有一棵大大的蘋果樹。樹下住著一隻小刺蝟，名字叫「球球」。\n\n球球很喜歡交朋友，可是牠有一個讓人頭疼的小毛病——只要事情不如牠的意，牠就會立刻「砰！」地一聲生起氣來。一氣之下，球球背上的刺就會全部豎起來，變得像一根根小鋼針，誰都不敢靠近。\n\n有一天早上，球球在草地上發現了一顆又紅又大的野草莓，正準備張大嘴巴咬下去的時候——「咕嚕嚕——」一顆五顏六色的肥皂泡泡飄了過來，「啵！」的一聲破在球球的鼻尖上！球球連續打了三個大噴嚏：「哈啾！哈啾！哈啾！」那顆紅草莓竟然滾進了旁邊的泥巴坑裡！\n\n球球氣壞了，背上的刺全部豎了起來，對著剛搬來的新鄰居小花豬「胖胖」大喊：「你的泡泡害我的草莓掉進泥巴裡了，你真討厭！」說完氣沖沖轉身，卻不小心滑了一跤，摔進了刺藤叢裡，藤蔓緊緊纏住了牠背上的刺！\n\n大家急得團團轉卻不敢靠近。這時，剛剛被罵的小花豬胖胖拿起小木管，沾滿泡泡水用力一吹——「呼————！」吹出一個像大西瓜一樣的彩色泡泡包住球球。「啵！」泡泡破掉後，滑溜溜的泡泡水淋在藤蔓上，球球深吸一口氣收起背上的刺，「咻！」的一聲順利滑了出來！\n\n球球紅著臉向胖胖道歉，胖胖開心地拿出甜蘋果跟球球分享。從那天起，兩個人成了太陽花草原上最好的朋友！`,
+      content: `在太陽花草原的邊緣，有一棵大大的蘋果樹。樹下住著一隻小刺蝟，名字叫「球球」。\n\n球球很喜歡交朋友，可是牠有一個讓人頭疼的小毛病——只要事情不如牠的意，牠就會立刻「砰！」地一聲生起氣來。一氣之下，球球背上的刺就會全部豎起來，變得像一根根小鋼針，誰都不敢靠近。\n\n有一天早上，球球在草地上發現了一顆又紅又大的野草莓，正準備張大嘴巴咬下去的時候——「咕嚕嚕——」一顆五顏六色的肥皂泡泡飄了過來，「啵！」的一聲破在球球的鼻尖上！\n\n球球連續打了三個大噴嚏：「哈啾！哈啾！哈啾！」那顆紅草莓竟然滾進了旁邊的泥巴坑裡！\n\n球球氣壞了，背上的刺全部豎了起來，對著剛搬來的新鄰居小花豬「胖胖」大喊：「你的泡泡害我的草莓掉進泥巴裡了，你真討厭！」\n\n說完氣沖沖轉身，卻不小心滑了一跤，摔進了刺藤叢裡，藤蔓緊緊纏住了牠背上的刺！大家急得團團轉卻不敢靠近。\n\n這時，剛剛被罵的小花豬胖胖拿起小木管，沾滿泡泡水用力一吹——「呼————！」吹出一個像大西瓜一樣的彩色泡泡包住球球。「啵！」泡泡破掉後，滑溜溜的泡泡水淋在藤蔓上，球球深吸一口氣收起背上的刺，「咻！」的一聲順利滑了出來！\n\n球球紅著臉向胖胖道歉，胖胖開心地拿出甜蘋果跟球球分享。從那天起，兩個人成了太陽花草原上最好的朋友！`,
       moral: '遇到不開心的事情時，生氣就像把背上的刺全部豎起來一樣，不僅會刺傷關心我們的朋友，也會讓自己被困住。試著深呼吸把「刺」收起來，好好說話，就能交到更多好朋友喔！',
       questions: [
         '寶貝，小刺蝟球球生氣的時候背上的刺會豎起來，那你生氣的時候身體會有什麼感覺呢？',
@@ -459,29 +464,7 @@
       switchTab(previousTab);
     }
 
-    // ==================== Gemini API 呼叫與指數退避 ====================
-    async function fetchGeminiWithRetry(url, payload, maxRetries = 4) {
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) {
-            const errData = await response.json().catch(() => ({}));
-            throw new Error(errData?.error?.message || `HTTP 狀態碼 ${response.status}`);
-          }
-          return await response.json();
-        } catch (err) {
-          if (attempt === maxRetries) throw err;
-          await new Promise(res => setTimeout(res, delay));
-          delay *= 2;
-        }
-      }
-    }
-
+    // ==================== Gemini API 呼叫 ====================
     async function generateStory() {
       const btn = document.getElementById('generate-btn');
       const loadingCard = document.getElementById('loading-card');
@@ -507,48 +490,67 @@
 3. 故事主題：${selectedOptions.category}。
 4. 朗讀感：故事中必須自然融入豐富的台灣兒童擬聲詞（例如：咕嚕嚕、噗通、咻——、喀啦、哈啾、沙沙沙等），讓家長念起來生動有趣。
 5. ${endingRule}
-6. 必須回傳嚴格的 JSON 格式，包含 title（含書名號《》）、content（分段清楚的故事正文，段落間用 \\n\\n 分隔）、moral（給寶貝的小啟示，用溫暖親切的口吻對孩子說話）、questions（陣列，包含 2 個適合家長跟孩子討論的互動問題）。`;
+6. 必須回傳嚴格的 JSON 格式，包含：
+   - title：含書名號《》的故事標題
+   - content：故事正文，必須嚴格分段排版：每段不超過 3 句話，角色開口說話的「對話」必須獨立換成新的一段，段落與段落之間一律使用 \\n\\n 分隔，禁止出現超過 100 字的長段落
+   - moral：給寶貝的小啟示，用溫暖親切的口吻對孩子說話
+   - questions：陣列，包含 2 個適合家長跟孩子討論的互動問題`;
 
       const userPrompt = customElement
         ? `請創作一篇全新的兒童寓言故事，故事中請融入這些主角或元素：「${customElement}」。`
         : `請創作一篇全新的動物或大自然角色兒童寓言故事，主角請有可愛的名字與鮮明的性格。`;
 
-      // 優先使用環境自動注入的空字串金鑰；若部署於外部手機則讀取使用者儲存的金鑰
-      const userSavedKey = localStorage.getItem(API_KEY_STORAGE) || '';
-      const apiKey = userSavedKey;
+      const apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
       const models = ['gemini-3.8-flash-lite', 'gemini-2.5-flash-lite'];
       const payload = {
-         contents: [{ parts: [{ text: userPrompt }] }],
-           systemInstruction: { parts: [{ text: systemPrompt }] },
-           generationConfig: {
-           responseMimeType: 'application/json',
-           maxOutputTokens: 2048,
-           thinkingConfig: { thinkingBudget: 0 }
-           }
-           };
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          maxOutputTokens: 4096,
+          thinkingConfig: { thinkingBudget: 0 }
+        }
+      };
 
-     try {
-     let rawText = '';
-     let lastErr = '';
-     for (const model of models) {
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-       });
-    const result = await response.json();
-    if (response.ok) {
-      rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (rawText) break;
-    }
-    lastErr = result?.error?.message || `HTTP ${response.status}`;
-  }
-  if (!rawText) throw new Error(lastErr || '未能取得故事內容，請再試一次。');
+      try {
+        let rawText = '';
+        let lastErr = '';
+        for (const model of models) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 25000);
+          try {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            const result = await response.json();
+            if (response.ok) {
+              rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (rawText) break;
+            }
+            lastErr = result?.error?.message || `HTTP ${response.status}`;
+          } catch (fetchErr) {
+            clearTimeout(timeoutId);
+            lastErr = fetchErr.name === 'AbortError' ? '連線逾時，自動切換備援模型...' : fetchErr.message;
+          }
+        }
+        if (!rawText) throw new Error(lastErr || '未能取得故事內容，請再試一次。');
 
-        const parsed = JSON.parse(rawText);
+        const cleanedJson = rawText.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleanedJson);
         const now = new Date();
         const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        // 儲存前先統一整理換行符號
+        const normalizedContent = (parsed.content || '')
+          .split(/\n+/)
+          .map(p => p.trim())
+          .filter(Boolean)
+          .join('\n\n');
 
         const newStory = {
           id: 'story-' + Date.now(),
@@ -557,16 +559,13 @@
           duration: selectedOptions.duration,
           category: selectedOptions.category,
           createdAt: dateStr,
-          content: parsed.content,
+          content: normalizedContent,
           moral: parsed.moral,
           questions: parsed.questions || []
         };
 
-        // 累積儲存到書櫃最上方
         stories.unshift(newStory);
         saveStoriesToStorage();
-
-        // 開啟閱讀器
         openReader(newStory, 'create', true);
       } catch (err) {
         errorBox.classList.remove('hidden');
@@ -579,7 +578,22 @@
       }
     }
 
-    // ==================== 閱讀器功能 ====================
+    // ==================== 閱讀器功能（含自動段落整理） ====================
+    function renderFormattedContent(rawContent) {
+      const bodyEl = document.getElementById('reader-body');
+      bodyEl.innerHTML = '';
+      const paragraphs = (rawContent || '')
+        .split(/\n+/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      paragraphs.forEach(text => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        bodyEl.appendChild(p);
+      });
+    }
+
     function openReader(story, fromTab, isNewlyCreated = false) {
       stopSpeech();
       currentStory = story;
@@ -603,7 +617,7 @@
       `;
       document.getElementById('reader-title').textContent = story.title;
       document.getElementById('reader-date').textContent = `收錄時間：${story.createdAt}`;
-      document.getElementById('reader-body').textContent = story.content;
+      renderFormattedContent(story.content);
       document.getElementById('reader-moral').textContent = story.moral;
 
       const qList = document.getElementById('reader-questions');
@@ -631,7 +645,7 @@
       });
     }
 
-    // ==================== 語音朗讀 (Web Speech API) ====================
+    // ==================== 語音朗讀 ====================
     function toggleSpeech() {
       if (!('speechSynthesis' in window)) {
         showMiniToast('您的瀏覽器不支援語音朗讀功能');
@@ -647,7 +661,7 @@
         const fullText = `${currentStory.title}。${currentStory.content}。給寶貝的小啟示：${currentStory.moral}`;
         const utterance = new SpeechSynthesisUtterance(fullText);
         utterance.lang = 'zh-TW';
-        utterance.rate = 0.88; // 溫柔說故事語速
+        utterance.rate = 0.88;
         utterance.pitch = 1.05;
 
         utterance.onend = () => stopSpeech();
@@ -677,7 +691,7 @@
       }
     }
 
-    // ==================== 故事書櫃（累積紀錄管理） ====================
+    // ==================== 故事書櫃 ====================
     function filterLibrary(category, pillBtn) {
       currentFilter = category;
       document.querySelectorAll('.filter-pill').forEach(btn => {
@@ -746,7 +760,11 @@
 
     function copyCurrentStory() {
       if (!currentStory) return;
-      const text = `${currentStory.title}\n\n${currentStory.content}\n\n🌟 給寶貝的小啟示：\n${currentStory.moral}\n\n💬 親子互動小問題：\n${(currentStory.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}`;
+      const formattedBody = currentStory.content
+        .split(/\n+/)
+        .map(p => '  ' + p.trim())
+        .join('\n\n');
+      const text = `${currentStory.title}\n\n${formattedBody}\n\n🌟 給寶貝的小啟示：\n${currentStory.moral}\n\n💬 親子互動小問題：\n${(currentStory.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}`;
       const textarea = document.createElement('textarea');
       textarea.value = text;
       document.body.appendChild(textarea);
@@ -761,9 +779,13 @@
         showMiniToast('目前書櫃裡還沒有故事可匯出');
         return;
       }
-      const txtContent = stories.map((s, idx) =>
-        `====================================\n【第 ${idx + 1} 篇】${s.title}\n分類：${s.category} | 年齡：${s.age} | 長度：${s.duration}\n日期：${s.createdAt}\n====================================\n\n${s.content}\n\n🌟 給寶貝的小啟示：\n${s.moral}\n\n💬 親子互動小問題：\n${(s.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}\n\n`
-      ).join('\n');
+      const txtContent = stories.map((s, idx) => {
+        const formattedBody = s.content
+          .split(/\n+/)
+          .map(p => '  ' + p.trim())
+          .join('\n\n');
+        return `====================================\n【第 ${idx + 1} 篇】${s.title}\n分類：${s.category} | 年齡：${s.age} | 長度：${s.duration}\n日期：${s.createdAt}\n====================================\n\n${formattedBody}\n\n🌟 給寶貝的小啟示：\n${s.moral}\n\n💬 親子互動小問題：\n${(s.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}\n\n`;
+      }).join('\n');
 
       const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
