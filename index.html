@@ -18,33 +18,21 @@
       color: #292524;
       -webkit-tap-highlight-color: transparent;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #FDFBF7;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #E7E5E4;
-      border-radius: 9999px;
-    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #FDFBF7; }
+    ::-webkit-scrollbar-thumb { background: #E7E5E4; border-radius: 9999px; }
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
     }
-    .animate-float {
-      animation: floatSlow 3s ease-in-out infinite;
-    }
-    /* 故事段落標準童書排版：首行空兩格、段落間距清晰 */
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
     #reader-body p {
       text-indent: 2em;
       margin-bottom: 1.15em;
       line-height: 1.95;
       letter-spacing: 0.02em;
     }
-    #reader-body p:last-child {
-      margin-bottom: 0;
-    }
+    #reader-body p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col max-w-2xl mx-auto shadow-sm bg-[#FDFBF7]">
@@ -58,7 +46,7 @@
         </div>
         <div>
           <h1 class="text-lg font-black text-stone-800 tracking-tight leading-tight">童話寓言故事機</h1>
-          <p class="text-xs text-stone-500 font-medium">專屬寶貝的 AI 親子共讀小書櫃</p>
+          <p class="text-xs text-stone-500 font-medium">單篇寓言 & 長篇連載親子共讀書櫃</p>
         </div>
       </div>
       <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-amber-100/70 hover:bg-amber-200/70 text-amber-800 text-xs font-bold flex items-center gap-1 transition active:scale-95" title="手機獨立執行金鑰設定">
@@ -71,7 +59,7 @@
     <nav class="grid grid-cols-2 gap-2 p-1 bg-stone-200/70 rounded-2xl">
       <button id="tab-create" onclick="switchTab('create')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-amber-700 shadow-sm">
         <span>✨</span>
-        <span>生成新故事</span>
+        <span>創作故事</span>
       </button>
       <button id="tab-library" onclick="switchTab('library')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-800">
         <span>📚</span>
@@ -83,16 +71,67 @@
   <!-- 主要內容區 -->
   <main class="flex-1 px-4 py-5 pb-24">
 
-    <!-- ==================== 頁面 1：生成新故事 ==================== -->
-    <section id="view-create" class="space-y-6">
+    <!-- ==================== 頁面 1：創作故事 ==================== -->
+    <section id="view-create" class="space-y-5">
+
+      <!-- 模式切換：單篇 vs 長篇連載 -->
+      <div class="bg-white p-4 rounded-3xl border border-amber-200/80 shadow-sm space-y-3">
+        <label class="block text-sm font-extrabold text-stone-700 flex items-center gap-1.5">
+          <span>🎬</span>
+          <span>選擇故事模式</span>
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="mode-btn-single" onclick="setStoryMode('single')" class="p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98">
+            <div class="font-bold text-stone-800 text-sm">📄 單篇獨立故事</div>
+            <div class="text-[11px] text-stone-500 mt-0.5">單次完整小品・當日完結</div>
+          </button>
+          <button type="button" id="mode-btn-series" onclick="setStoryMode('series')" class="p-3 rounded-2xl border-2 border-orange-400 bg-orange-50 text-left transition active:scale-98">
+            <div class="font-bold text-orange-950 text-sm">🎞️ 長篇連載冒險 ✓</div>
+            <div class="text-[11px] text-orange-700 mt-0.5">每天10分鐘・10~30集大結局</div>
+          </button>
+        </div>
+
+        <!-- 長篇連載專屬設定區 -->
+        <div id="series-setup-panel" class="pt-2 border-t border-orange-100 space-y-3">
+          <!-- 續寫進行中的連載（若書櫃已有未完結連載會自動顯示） -->
+          <div id="active-series-box" class="hidden bg-amber-50/90 border border-amber-200 p-3.5 rounded-2xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-amber-900">🔥 接續正在連載的長篇故事</span>
+              <button type="button" onclick="startNewSeriesMode()" class="text-[11px] font-bold text-orange-700 underline">+ 開啟全新連載</button>
+            </div>
+            <select id="active-series-select" onchange="onSelectExistingSeries()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-amber-300 text-sm font-bold text-stone-800 focus:outline-none">
+            </select>
+            <p id="active-series-progress" class="text-xs text-amber-800 font-medium"></p>
+          </div>
+
+          <!-- 開啟全新連載的總集數選擇 -->
+          <div id="new-series-config" class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-stone-700">規劃這部大冒險總共幾集（幾天聽完）：</span>
+              <button type="button" id="back-to-existing-btn" onclick="resumeExistingSeriesMode()" class="hidden text-[11px] font-bold text-amber-700 underline">← 返回續寫舊連載</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-episodes="10" onclick="selectTotalEpisodes(10, this)" class="ep-btn py-2.5 px-2 rounded-xl border-2 border-orange-400 bg-orange-50 text-center text-xs font-black text-orange-950">
+                10 集完結 ✓<br/><span class="text-[10px] font-normal text-orange-700">約 1.5 週冒險</span>
+              </button>
+              <button type="button" data-episodes="20" onclick="selectTotalEpisodes(20, this)" class="ep-btn py-2.5 px-2 rounded-xl border-2 border-stone-100 bg-stone-50 text-center text-xs font-bold text-stone-700">
+                20 集完結<br/><span class="text-[10px] font-normal text-stone-400">約 3 週長篇</span>
+              </button>
+              <button type="button" data-episodes="30" onclick="selectTotalEpisodes(30, this)" class="ep-btn py-2.5 px-2 rounded-xl border-2 border-stone-100 bg-stone-50 text-center text-xs font-bold text-stone-700">
+                30 集完結<br/><span class="text-[10px] font-normal text-stone-400">整整 1 個月史詩</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- 1. 選擇孩子年齡 -->
-      <div class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm">
+      <div id="option-card-age" class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm">
         <label class="block text-sm font-extrabold text-stone-700 mb-3 flex items-center gap-1.5">
           <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 inline-flex items-center justify-center text-xs">1</span>
           <span>寶貝的年齡層</span>
         </label>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="age-options">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <button type="button" data-value="3–4歲 (幼兒啟蒙)" onclick="selectOption('age', this)" class="option-btn-age p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98">
             <div class="font-bold text-stone-800 text-sm">3–4 歲</div>
             <div class="text-xs text-stone-500 mt-0.5">幼兒啟蒙・簡單疊字</div>
@@ -109,38 +148,38 @@
       </div>
 
       <!-- 2. 故事大約時間 -->
-      <div class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm">
+      <div id="option-card-duration" class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm">
         <label class="block text-sm font-extrabold text-stone-700 mb-3 flex items-center gap-1.5">
           <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs">2</span>
-          <span>故事大約長度（朗讀時間）</span>
+          <span>單集朗讀時間（長篇建議選 10 分鐘）</span>
         </label>
-        <div class="grid grid-cols-3 gap-2.5" id="duration-options">
+        <div class="grid grid-cols-3 gap-2.5">
           <button type="button" data-value="3分鐘 (約450字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-center transition active:scale-98">
             <div class="font-bold text-stone-800 text-sm">⏱️ 3 分鐘</div>
             <div class="text-xs text-stone-500 mt-0.5">短篇小品</div>
           </button>
-          <button type="button" data-value="5分鐘 (約750字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-center transition active:scale-98">
-            <div class="font-bold text-emerald-900 text-sm">⏱️ 5 分鐘 ✓</div>
-            <div class="text-xs text-emerald-700 mt-0.5">適中篇幅</div>
+          <button type="button" data-value="5分鐘 (約750字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-center transition active:scale-98">
+            <div class="font-bold text-stone-800 text-sm">⏱️ 5 分鐘</div>
+            <div class="text-xs text-stone-500 mt-0.5">適中篇幅</div>
           </button>
-          <button type="button" data-value="10分鐘 (約1250字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-center transition active:scale-98">
-            <div class="font-bold text-stone-800 text-sm">⏱️ 10 分鐘</div>
-            <div class="text-xs text-stone-500 mt-0.5">完整長篇</div>
+          <button type="button" data-value="10分鐘 (約1250字)" onclick="selectOption('duration', this)" class="option-btn-duration p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-center transition active:scale-98">
+            <div class="font-bold text-emerald-900 text-sm">⏱️ 10 分鐘 ✓</div>
+            <div class="text-xs text-emerald-700 mt-0.5">完整長篇</div>
           </button>
         </div>
       </div>
 
       <!-- 3. 故事種類與主題 -->
-      <div class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm">
+      <div id="option-card-category" class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm">
         <label class="block text-sm font-extrabold text-stone-700 mb-3 flex items-center gap-1.5">
           <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 inline-flex items-center justify-center text-xs">3</span>
           <span>選擇寓言故事種類</span>
         </label>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="category-options">
-          <button type="button" data-value="情緒管理" onclick="selectOption('category', this)" class="option-btn-category p-3 rounded-2xl border-2 border-indigo-400 bg-indigo-50 text-left transition active:scale-98">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-value="情緒管理" onclick="selectOption('category', this)" class="option-btn-category p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98">
             <div class="text-xl mb-1">🦔</div>
-            <div class="font-bold text-indigo-950 text-sm">情緒管理 ✓</div>
-            <div class="text-[11px] text-indigo-700">認識生氣與平靜</div>
+            <div class="font-bold text-stone-800 text-sm">情緒管理</div>
+            <div class="text-[11px] text-stone-500">認識生氣與平靜</div>
           </button>
           <button type="button" data-value="誠實與勇氣" onclick="selectOption('category', this)" class="option-btn-category p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98">
             <div class="text-xl mb-1">🐘</div>
@@ -152,10 +191,10 @@
             <div class="font-bold text-stone-800 text-sm">分享與合作</div>
             <div class="text-[11px] text-stone-500">友誼與互相幫忙</div>
           </button>
-          <button type="button" data-value="活力冒險" onclick="selectOption('category', this)" class="option-btn-category p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98">
+          <button type="button" data-value="活力冒險" onclick="selectOption('category', this)" class="option-btn-category p-3 rounded-2xl border-2 border-indigo-400 bg-indigo-50 text-left transition active:scale-98">
             <div class="text-xl mb-1">🐸</div>
-            <div class="font-bold text-stone-800 text-sm">活力冒險</div>
-            <div class="text-[11px] text-stone-500">陽光開朗不睡覺</div>
+            <div class="font-bold text-indigo-950 text-sm">活力冒險 ✓</div>
+            <div class="text-[11px] text-indigo-700">奇幻旅程與闖關</div>
           </button>
           <button type="button" data-value="睡前晚安" onclick="selectOption('category', this)" class="option-btn-category p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98">
             <div class="text-xl mb-1">🌙</div>
@@ -165,16 +204,16 @@
         </div>
       </div>
 
-      <!-- 4. 自訂主角或元素（選填） -->
+      <!-- 4. 自訂主角或元素 -->
       <div class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm">
-        <label for="custom-prompt" class="block text-sm font-extrabold text-stone-700 mb-2 flex items-center gap-1.5">
+        <label id="custom-prompt-label" for="custom-prompt" class="block text-sm font-extrabold text-stone-700 mb-2 flex items-center gap-1.5">
           <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 inline-flex items-center justify-center text-xs">4</span>
-          <span>想加入的主角或元素（選填）</span>
+          <span>設定連載主角與大冒險目標（強烈建議填寫）</span>
         </label>
         <input
           id="custom-prompt"
           type="text"
-          placeholder="例如：愛吃草莓的小恐龍、會飛的雲朵、小火車..."
+          placeholder="例如：愛吃草莓的小恐龍阿布，出發尋找傳說中的彩虹果園..."
           class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition"
         />
       </div>
@@ -186,14 +225,14 @@
         class="w-full py-4 px-6 rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-base shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all active:scale-95"
       >
         <span class="text-xl">🪄</span>
-        <span>開始生成專屬寓言故事</span>
+        <span id="generate-btn-text">開啟全新連載：生成第 1 集</span>
       </button>
 
       <!-- 載入動畫卡片 -->
       <div id="loading-card" class="hidden bg-white p-8 rounded-3xl border border-amber-200 text-center space-y-4 shadow-sm">
         <div class="text-5xl animate-float">🧚‍♀️</div>
         <h3 class="text-base font-extrabold text-amber-900">故事小精靈正在編織童話中...</h3>
-        <p id="loading-subtext" class="text-xs text-stone-500 leading-relaxed">正在為寶貝量身打造生動擬聲詞與溫馨啟示，請稍候...</p>
+        <p id="loading-subtext" class="text-xs text-stone-500 leading-relaxed">正在為寶貝編寫精彩劇情，請稍候...</p>
         <div class="w-48 h-2 bg-amber-100 rounded-full mx-auto overflow-hidden">
           <div class="h-full bg-amber-500 rounded-full animate-pulse w-2/3"></div>
         </div>
@@ -220,14 +259,12 @@
         </button>
 
         <div class="flex items-center gap-1.5">
-          <!-- 字體大小切換 -->
           <div class="flex items-center bg-stone-100 rounded-xl p-0.5 text-xs font-bold">
             <button onclick="setFontSize('text-sm')" class="font-btn px-2.5 py-1.5 rounded-lg text-stone-600" data-size="text-sm">小</button>
             <button onclick="setFontSize('text-base')" class="font-btn px-2.5 py-1.5 rounded-lg bg-white text-amber-700 shadow-sm" data-size="text-base">中</button>
             <button onclick="setFontSize('text-lg')" class="font-btn px-2.5 py-1.5 rounded-lg text-stone-600" data-size="text-lg">大</button>
           </div>
 
-          <!-- 語音朗讀按鈕 -->
           <button id="tts-btn" onclick="toggleSpeech()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
             <span id="tts-icon">🔊</span>
             <span id="tts-text">語音朗讀</span>
@@ -238,19 +275,29 @@
       <!-- 自動收錄提示標籤 -->
       <div id="saved-toast" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between">
         <span>✅ 已自動收錄至「故事書櫃」累積保存！</span>
-        <button onclick="copyCurrentStory()" class="underline text-emerald-700 hover:text-emerald-900">複製全文</button>
+        <button onclick="copyCurrentStory()" class="underline text-emerald-700 hover:text-emerald-900">複製本集</button>
       </div>
 
       <!-- 故事本體卡片 -->
       <article class="bg-white p-5 sm:p-7 rounded-3xl border border-amber-100 shadow-sm space-y-5">
         <div class="space-y-2 border-b border-stone-100 pb-4">
           <div id="reader-tags" class="flex flex-wrap gap-1.5"></div>
+          <p id="reader-series-subtitle" class="hidden text-xs font-extrabold text-orange-600"></p>
           <h2 id="reader-title" class="text-xl sm:text-2xl font-black text-stone-800 leading-snug"></h2>
           <p id="reader-date" class="text-xs text-stone-400"></p>
         </div>
 
-        <!-- 故事內文（由 JS 自動整理為獨立 <p> 段落） -->
+        <!-- 故事內文 -->
         <div id="reader-body" class="text-base text-stone-700"></div>
+
+        <!-- 下一集預告 / 大結局彩蛋（僅連載模式顯示） -->
+        <div id="reader-cliffhanger-box" class="hidden bg-orange-50/90 border border-orange-200 p-4 rounded-2xl space-y-1.5">
+          <h3 id="reader-cliffhanger-title" class="text-sm font-black text-orange-900 flex items-center gap-1.5">
+            <span>🔮</span>
+            <span>下集精彩預告</span>
+          </h3>
+          <p id="reader-cliffhanger" class="text-sm text-orange-950/90 leading-relaxed"></p>
+        </div>
 
         <!-- 給寶貝的小啟示 -->
         <div class="bg-amber-50/90 border border-amber-200/80 p-4 rounded-2xl space-y-1.5">
@@ -269,6 +316,14 @@
           </h3>
           <ul id="reader-questions" class="text-sm text-indigo-950/90 space-y-2 list-disc list-inside leading-relaxed"></ul>
         </div>
+
+        <!-- 閱讀器底部快速續寫下一集按鈕（若為未完結連載） -->
+        <div id="reader-next-ep-wrap" class="hidden pt-2">
+          <button onclick="quickGenerateNextEpisode()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>⏭️</span>
+            <span id="reader-next-ep-btn-text">直接生成下一集</span>
+          </button>
+        </div>
       </article>
     </section>
 
@@ -277,7 +332,7 @@
       <div class="bg-white p-4 rounded-3xl border border-amber-100 shadow-sm flex items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-black text-stone-800">📚 寶貝的故事累積寶庫</h2>
-          <p class="text-xs text-stone-500 mt-0.5">目前已累積 <span id="library-total-text" class="font-bold text-amber-600">0</span> 篇專屬寓言故事</p>
+          <p class="text-xs text-stone-500 mt-0.5">目前已累積 <span id="library-total-text" class="font-bold text-amber-600">0</span> 篇（含連載章節）</p>
         </div>
         <button onclick="exportAllStories()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1 transition active:scale-95">
           <span>📥</span>
@@ -288,6 +343,7 @@
       <!-- 分類篩選膠囊 -->
       <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="library-filters">
         <button onclick="filterLibrary('全部', this)" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-stone-800 text-white">全部</button>
+        <button onclick="filterLibrary('長篇連載', this)" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-orange-700 border border-orange-200">🎞️ 長篇連載</button>
         <button onclick="filterLibrary('情緒管理', this)" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-stone-600 border border-stone-200">🦔 情緒管理</button>
         <button onclick="filterLibrary('誠實與勇氣', this)" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-stone-600 border border-stone-200">🐘 誠實與勇氣</button>
         <button onclick="filterLibrary('分享與合作', this)" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-stone-600 border border-stone-200">🐿️ 分享與合作</button>
@@ -295,7 +351,6 @@
         <button onclick="filterLibrary('睡前晚安', this)" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-stone-600 border border-stone-200">🌙 睡前晚安</button>
       </div>
 
-      <!-- 故事列表容器 -->
       <div id="library-list" class="space-y-3"></div>
     </section>
 
@@ -330,15 +385,21 @@
   <script>
     // ==================== 狀態管理 ====================
     const STORAGE_KEY = 'kids_fable_stories_v1';
+    const SERIES_STORAGE_KEY = 'kids_fable_series_v1';
     const API_KEY_STORAGE = 'kids_fable_gemini_key';
+
+    let storyMode = 'series'; // 'single' | 'series'
+    let totalEpisodes = 10;
+    let selectedSeriesId = null; // 若不為 null 代表正在續寫某部舊連載
 
     let selectedOptions = {
       age: '5–6歲 (學齡前寓言)',
-      duration: '5分鐘 (約750字)',
-      category: '情緒管理'
+      duration: '10分鐘 (約1250字)',
+      category: '活力冒險'
     };
 
     let stories = [];
+    let seriesList = []; // 儲存每部連載的總設定與每集摘要記憶
     let currentStory = null;
     let previousTab = 'create';
     let currentFilter = '全部';
@@ -361,32 +422,37 @@
 
     // ==================== 初始化 ====================
     window.onload = function () {
-      loadStoriesFromStorage();
+      loadDataFromStorage();
       const savedKey = localStorage.getItem(API_KEY_STORAGE);
       if (savedKey) {
         document.getElementById('user-api-key').value = savedKey;
       }
+      refreshSeriesUI();
       renderLibrary();
     };
 
-    function loadStoriesFromStorage() {
+    function loadDataFromStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          stories = JSON.parse(raw);
-        } else {
-          stories = [WELCOME_STORY];
-          saveStoriesToStorage();
-        }
+        const rawStories = localStorage.getItem(STORAGE_KEY);
+        stories = rawStories ? JSON.parse(rawStories) : [WELCOME_STORY];
+        if (!rawStories) localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
       } catch (e) {
         stories = [WELCOME_STORY];
+      }
+
+      try {
+        const rawSeries = localStorage.getItem(SERIES_STORAGE_KEY);
+        seriesList = rawSeries ? JSON.parse(rawSeries) : [];
+      } catch (e) {
+        seriesList = [];
       }
       updateLibraryCount();
     }
 
-    function saveStoriesToStorage() {
+    function saveDataToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(seriesList));
       } catch (e) {
         console.warn('儲存空間已滿或受限');
       }
@@ -398,7 +464,133 @@
       document.getElementById('library-total-text').textContent = stories.length;
     }
 
-    // ==================== 選項切換互動 ====================
+    // ==================== 連載與模式控制 ====================
+    function setStoryMode(mode) {
+      storyMode = mode;
+      const btnSingle = document.getElementById('mode-btn-single');
+      const btnSeries = document.getElementById('mode-btn-series');
+      const panel = document.getElementById('series-setup-panel');
+
+      if (mode === 'single') {
+        btnSingle.className = 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-50 text-left transition active:scale-98';
+        btnSingle.querySelector('div:nth-child(1)').textContent = '📄 單篇獨立故事 ✓';
+        btnSingle.querySelector('div:nth-child(1)').className = 'font-bold text-amber-950 text-sm';
+
+        btnSeries.className = 'p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98';
+        btnSeries.querySelector('div:nth-child(1)').textContent = '🎞️ 長篇連載冒險';
+        btnSeries.querySelector('div:nth-child(1)').className = 'font-bold text-stone-800 text-sm';
+
+        panel.classList.add('hidden');
+        selectedSeriesId = null;
+        toggleBaseOptionCards(true);
+        document.getElementById('custom-prompt-label').innerHTML = `
+          <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 inline-flex items-center justify-center text-xs">4</span>
+          <span>想加入的主角或元素（選填）</span>
+        `;
+        document.getElementById('custom-prompt').placeholder = '例如：愛吃草莓的小恐龍、會飛的雲朵、小火車...';
+        document.getElementById('generate-btn-text').textContent = '開始生成單篇專屬寓言故事';
+      } else {
+        btnSeries.className = 'p-3 rounded-2xl border-2 border-orange-400 bg-orange-50 text-left transition active:scale-98';
+        btnSeries.querySelector('div:nth-child(1)').textContent = '🎞️ 長篇連載冒險 ✓';
+        btnSeries.querySelector('div:nth-child(1)').className = 'font-bold text-orange-950 text-sm';
+
+        btnSingle.className = 'p-3 rounded-2xl border-2 border-stone-100 bg-stone-50/60 text-left transition active:scale-98';
+        btnSingle.querySelector('div:nth-child(1)').textContent = '📄 單篇獨立故事';
+        btnSingle.querySelector('div:nth-child(1)').className = 'font-bold text-stone-800 text-sm';
+
+        panel.classList.remove('hidden');
+        refreshSeriesUI();
+      }
+    }
+
+    function toggleBaseOptionCards(enabled) {
+      ['option-card-age', 'option-card-duration', 'option-card-category'].forEach(id => {
+        const el = document.getElementById(id);
+        if (enabled) {
+          el.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+          el.classList.add('opacity-50', 'pointer-events-none');
+        }
+      });
+    }
+
+    function refreshSeriesUI() {
+      if (storyMode !== 'series') return;
+      const ongoingSeries = seriesList.filter(s => s.episodes.length < s.totalEpisodes);
+      const activeBox = document.getElementById('active-series-box');
+      const newConfig = document.getElementById('new-series-config');
+      const selectEl = document.getElementById('active-series-select');
+
+      if (ongoingSeries.length > 0 && selectedSeriesId !== 'NEW') {
+        activeBox.classList.remove('hidden');
+        newConfig.classList.add('hidden');
+        selectEl.innerHTML = ongoingSeries.map(s =>
+          `<option value="${s.id}">📖 ${s.seriesTitle}（已播 ${s.episodes.length} / ${s.totalEpisodes} 集）</option>`
+        ).join('');
+        if (selectedSeriesId && ongoingSeries.some(s => s.id === selectedSeriesId)) {
+          selectEl.value = selectedSeriesId;
+        }
+        onSelectExistingSeries();
+      } else {
+        activeBox.classList.add('hidden');
+        newConfig.classList.remove('hidden');
+        document.getElementById('back-to-existing-btn').classList.toggle('hidden', ongoingSeries.length === 0);
+        selectedSeriesId = null;
+        toggleBaseOptionCards(true);
+        document.getElementById('custom-prompt-label').innerHTML = `
+          <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 inline-flex items-center justify-center text-xs">4</span>
+          <span>設定連載主角與大冒險目標（強烈建議填寫）</span>
+        `;
+        document.getElementById('custom-prompt').placeholder = '例如：愛吃草莓的小恐龍阿布，出發尋找傳說中的彩虹果園...';
+        document.getElementById('generate-btn-text').textContent = `開啟 ${totalEpisodes} 集大冒險：生成第 1 集`;
+      }
+    }
+
+    function onSelectExistingSeries() {
+      const selectEl = document.getElementById('active-series-select');
+      const s = seriesList.find(item => item.id === selectEl.value);
+      if (!s) return;
+      selectedSeriesId = s.id;
+      const nextEp = s.episodes.length + 1;
+      const isFinale = nextEp === s.totalEpisodes;
+
+      toggleBaseOptionCards(false);
+      document.getElementById('active-series-progress').textContent = isFinale
+        ? `🎉 下一集就是第 ${nextEp} 集「最終盛大大結局」囉！`
+        : `目前進度：第 ${s.episodes.length} 集已完成，今天將接續演第 ${nextEp} 集（共 ${s.totalEpisodes} 集）。`;
+
+      document.getElementById('custom-prompt-label').innerHTML = `
+        <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 inline-flex items-center justify-center text-xs">4</span>
+        <span>本集想加入的新事件或新夥伴（選填，留空則由 AI 自動推進主線）</span>
+      `;
+      document.getElementById('custom-prompt').placeholder = '例如：這集遇到會說話的貓頭鷹爺爺、經過糖果吊橋...';
+      document.getElementById('generate-btn-text').textContent = isFinale
+        ? `🎬 生成最終回：第 ${nextEp} 集（完美大結局）`
+        : `⏭️ 接續連載：生成第 ${nextEp} 集（共 ${s.totalEpisodes} 集）`;
+    }
+
+    function startNewSeriesMode() {
+      selectedSeriesId = 'NEW';
+      refreshSeriesUI();
+    }
+
+    function resumeExistingSeriesMode() {
+      selectedSeriesId = null;
+      refreshSeriesUI();
+    }
+
+    function selectTotalEpisodes(num, btnEl) {
+      totalEpisodes = num;
+      document.querySelectorAll('.ep-btn').forEach(btn => {
+        btn.className = 'ep-btn py-2.5 px-2 rounded-xl border-2 border-stone-100 bg-stone-50 text-center text-xs font-bold text-stone-700';
+        btn.innerHTML = btn.innerHTML.replace(' ✓', '');
+      });
+      btnEl.className = 'ep-btn py-2.5 px-2 rounded-xl border-2 border-orange-400 bg-orange-50 text-center text-xs font-black text-orange-950';
+      btnEl.innerHTML = btnEl.innerHTML.replace('完結', '完結 ✓');
+      document.getElementById('generate-btn-text').textContent = `開啟 ${totalEpisodes} 集大冒險：生成第 1 集`;
+    }
+
+    // ==================== 基礎選項切換 ====================
     function selectOption(type, btnElement) {
       const val = btnElement.getAttribute('data-value');
       selectedOptions[type] = val;
@@ -451,6 +643,7 @@
         document.getElementById('view-create').classList.remove('hidden');
         tabCreate.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-amber-700 shadow-sm';
         tabLibrary.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-800';
+        refreshSeriesUI();
       } else if (tab === 'library') {
         document.getElementById('view-library').classList.remove('hidden');
         tabLibrary.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-amber-700 shadow-sm';
@@ -464,7 +657,7 @@
       switchTab(previousTab);
     }
 
-    // ==================== Gemini API 呼叫 ====================
+    // ==================== Gemini API 呼叫（支援單篇 & 長篇連載記憶引擎） ====================
     async function generateStory() {
       const btn = document.getElementById('generate-btn');
       const loadingCard = document.getElementById('loading-card');
@@ -475,30 +668,104 @@
       btn.disabled = true;
       btn.classList.add('opacity-60', 'cursor-not-allowed');
       loadingCard.classList.remove('hidden');
-      document.getElementById('loading-subtext').textContent =
-        `正在為【${selectedOptions.age}】編寫【${selectedOptions.duration}】的【${selectedOptions.category}】寓言故事，請稍候...`;
 
-      const isBedtime = selectedOptions.category === '睡前晚安';
-      const endingRule = isBedtime
-        ? '結尾必須溫柔、平靜、充滿安全感，引導孩子放鬆閉上眼睛進入甜甜的夢鄉，最後可以加上「晚安，好夢」。'
-        : '重要規則：結尾絕對「不可以」是睡覺或晚安！結尾必須充滿陽光、活力、開心玩耍或繼續向前探索的正面能量。';
+      let activeSeries = null;
+      let epNum = 1;
+      let epTotal = totalEpisodes;
 
-      const systemPrompt = `你是一位台灣專業的兒童文學與繪本寓言作家，擅長為父母撰寫適合「親子床邊或日常口頭朗讀」的繁體中文（台灣慣用語彙）寓言故事。
+      if (storyMode === 'series' && selectedSeriesId && selectedSeriesId !== 'NEW') {
+        activeSeries = seriesList.find(s => s.id === selectedSeriesId);
+        if (activeSeries) {
+          epNum = activeSeries.episodes.length + 1;
+          epTotal = activeSeries.totalEpisodes;
+        }
+      }
+
+      const targetAge = activeSeries ? activeSeries.age : selectedOptions.age;
+      const targetDuration = activeSeries ? activeSeries.duration : selectedOptions.duration;
+      const targetCategory = activeSeries ? activeSeries.category : selectedOptions.category;
+
+      document.getElementById('loading-subtext').textContent = storyMode === 'series'
+        ? `正在編織長篇連載【第 ${epNum} / ${epTotal} 集】（${targetDuration}），請稍候...`
+        : `正在為【${targetAge}】編寫【${targetDuration}】的【${targetCategory}】寓言故事，請稍候...`;
+
+      let systemPrompt = '';
+      let userPrompt = '';
+
+      if (storyMode === 'single') {
+        const isBedtime = targetCategory === '睡前晚安';
+        const endingRule = isBedtime
+          ? '結尾必須溫柔、平靜、充滿安全感，引導孩子放鬆閉上眼睛進入甜甜的夢鄉，最後可以加上「晚安，好夢」。'
+          : '重要規則：結尾絕對「不可以」是睡覺或晚安！結尾必須充滿陽光、活力、開心玩耍或繼續向前探索的正面能量。';
+
+        systemPrompt = `你是一位台灣專業的兒童文學與繪本寓言作家，擅長為父母撰寫適合「親子床邊或日常口頭朗讀」的繁體中文（台灣慣用語彙）寓言故事。
 請嚴格遵守以下寫作規範：
-1. 對象年齡：${selectedOptions.age}（用詞難度、句型長短與情節衝突需完全符合此年齡層認知）。
-2. 故事長度：${selectedOptions.duration}（請務必寫出足夠豐富的情節、對話與細節，達到對應的朗讀字數與時間）。
-3. 故事主題：${selectedOptions.category}。
-4. 朗讀感：故事中必須自然融入豐富的台灣兒童擬聲詞（例如：咕嚕嚕、噗通、咻——、喀啦、哈啾、沙沙沙等），讓家長念起來生動有趣。
+1. 對象年齡：${targetAge}。
+2. 故事長度：${targetDuration}（請寫出豐富的情節、對話與細節）。
+3. 故事主題：${targetCategory}。
+4. 朗讀感：自然融入豐富的台灣兒童擬聲詞（如：咕嚕嚕、噗通、咻——、喀啦、哈啾、沙沙沙）。
 5. ${endingRule}
 6. 必須回傳嚴格的 JSON 格式，包含：
    - title：含書名號《》的故事標題
-   - content：故事正文，必須嚴格分段排版：每段不超過 3 句話，角色開口說話的「對話」必須獨立換成新的一段，段落與段落之間一律使用 \\n\\n 分隔，禁止出現超過 100 字的長段落
-   - moral：給寶貝的小啟示，用溫暖親切的口吻對孩子說話
-   - questions：陣列，包含 2 個適合家長跟孩子討論的互動問題`;
+   - content：故事正文，嚴格分段排版：每段不超過 3 句話，角色開口說話的「對話」必須獨立換成新的一段，段落間一律使用 \\n\\n 分隔，禁止出現超過 100 字的長段落
+   - moral：給寶貝的小啟示
+   - questions：陣列，包含 2 個親子互動小問題`;
 
-      const userPrompt = customElement
-        ? `請創作一篇全新的兒童寓言故事，故事中請融入這些主角或元素：「${customElement}」。`
-        : `請創作一篇全新的動物或大自然角色兒童寓言故事，主角請有可愛的名字與鮮明的性格。`;
+        userPrompt = customElement
+          ? `請創作一篇全新的兒童寓言故事，融入這些主角或元素：「${customElement}」。`
+          : `請創作一篇全新的動物或大自然角色兒童寓言故事，主角請有可愛的名字與鮮明的性格。`;
+      } else {
+        // 長篇連載章回小說模式
+        const isFirstEp = epNum === 1;
+        const isFinalEp = epNum === epTotal;
+        const progressPercent = Math.round((epNum / epTotal) * 100);
+
+        let pacingInstruction = '';
+        if (isFirstEp) {
+          pacingInstruction = `【第 1 集（全劇共 ${epTotal} 集）序幕規則】：
+- 隆重介紹主角群的可愛名字、性格、居住世界，並引出貫穿全劇的「大冒險目標或謎團」。
+- 本集要解決一個小難關，但**絕對不能達成最終大目標**！結尾必須停在發現新線索或踏上新旅程的「懸念斷點」，讓孩子期待明天聽第 2 集。`;
+        } else if (isFinalEp) {
+          pacingInstruction = `【第 ${epNum} 集（最終大結局）收官規則】：
+- 這是整部 ${epTotal} 集長篇冒險的最後一集！請回收前面伏筆、克服最後一道終極考驗、達成最終大目標，並讓所有登場過的好夥伴齊聚慶祝。
+- ${targetCategory === '睡前晚安' ? '大結局結尾要溫馨平靜，主角們帶著滿滿的成就感蓋好被子進入甜甜夢鄉，道聲「晚安，好夢」。' : '大結局結尾要充滿陽光、感動與希望，為這趟長篇旅程畫下圓滿句點！'}`;
+        } else {
+          pacingInstruction = `【第 ${epNum} 集（全劇共 ${epTotal} 集，目前進度 ${progressPercent}%）連載推進規則】：
+- 必須緊密承接上一集的結尾事件繼續演下去，保持主角群名字與性格完全一致。
+- 本集安排一個獨立的小章節事件或新夥伴互動，讓整體冒險往前推進一小步，但**絕對禁止提前完成最終大目標或大結局**（後面還有 ${epTotal - epNum} 集要演！）。
+- 本集結尾必須留下溫馨又勾人好奇的「下集待續懸念」。`;
+        }
+
+        const historyMemory = activeSeries
+          ? `\n【前情提要與角色記憶庫】：\n- 連載總書名：${activeSeries.seriesTitle}\n- 原始世界觀與主角設定：${activeSeries.premise}\n- 過去集數劇情摘要：\n${activeSeries.episodes.map(e => `  * 第${e.epNum}集《${e.epTitle}》：${e.summary}`).join('\n')}\n- 上一集最後一幕結尾：${activeSeries.lastEnding}`
+          : '';
+
+        systemPrompt = `你是一位台灣頂尖的兒童長篇連載小說與繪本作家，擅長創作每天睡前 10 分鐘、孩子會每天追劇的章回冒險故事（繁體中文、台灣慣用語彙）。
+請嚴格遵守以下寫作規範：
+1. 對象年齡：${targetAge}。
+2. 單集長度：${targetDuration}（務必寫足約 1,100～1,300 字的飽滿章節內容，對話生動、細節豐富）。
+3. 故事核心主題：${targetCategory}。
+4. 朗讀感：自然穿插台灣兒童擬聲詞（咕嚕嚕、噗通、咻——、喀啦、沙沙沙等）。
+5. ${pacingInstruction}
+6. 必須回傳嚴格的 JSON 格式，包含以下欄位：
+   - seriesTitle：整部連載的總書名（含書名號《》，若是續集請沿用原本總書名）
+   - title：本集分集標題（格式如：第 ${epNum} 集：小標題）
+   - content：本集故事正文，嚴格分段排版：每段不超過 3 句話，角色開口說話的「對話」必須獨立換成新的一段，段落間一律使用 \\n\\n 分隔，禁止出現超過 100 字的長段落
+   - cliffhanger：${isFinalEp ? '全劇終感言（給陪伴聽完這部連載的寶貝一段溫暖祝福）' : '下集精彩預告（2 句話勾起孩子明天繼續聽的好奇心）'}
+   - summary：本集劇情重點摘要（約 120 字，務必記錄本集新出現的角色名字、獲得的道具或線索、以及本集結束時主角所在的位置，供下一集 AI 記憶接續使用）
+   - moral：本集給寶貝的小啟示
+   - questions：陣列，包含 2 個適合親子討論本集劇情的互動問題${historyMemory}`;
+
+        if (isFirstEp) {
+          userPrompt = customElement
+            ? `請開啟一部全新的 ${epTotal} 集兒童長篇連載冒險，主角與核心大冒險設定為：「${customElement}」。現在請撰寫「第 1 集」。`
+            : `請創作一部全新的 ${epTotal} 集動物或奇幻世界兒童長篇連載冒險，自創可愛的主角群與一個貫穿全劇的尋寶或守護任務。現在請撰寫「第 1 集」。`;
+        } else {
+          userPrompt = customElement
+            ? `請緊接上一集結尾，撰寫這部連載的「第 ${epNum} 集」（共 ${epTotal} 集），並在本集中自然融入這個新元素：「${customElement}」。`
+            : `請緊接上一集結尾，撰寫這部連載的「第 ${epNum} 集」（共 ${epTotal} 集），自然推進冒險主線。`;
+        }
+      }
 
       const apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
       const models = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
@@ -517,7 +784,7 @@
         let lastErr = '';
         for (const model of models) {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 25000);
+          const timeoutId = setTimeout(() => controller.abort(), 15000);
           try {
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
             const response = await fetch(apiUrl, {
@@ -535,7 +802,7 @@
             lastErr = result?.error?.message || `HTTP ${response.status}`;
           } catch (fetchErr) {
             clearTimeout(timeoutId);
-            lastErr = fetchErr.name === 'AbortError' ? '連線逾時，自動切換備援模型...' : fetchErr.message;
+            lastErr = fetchErr.name === 'AbortError' ? '標準版連線逾時，自動切換備援模型...' : fetchErr.message;
           }
         }
         if (!rawText) throw new Error(lastErr || '未能取得故事內容，請再試一次。');
@@ -545,27 +812,67 @@
         const now = new Date();
         const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-        // 儲存前先統一整理換行符號
-        const normalizedContent = (parsed.content || '')
+        const paragraphs = (parsed.content || '')
           .split(/\n+/)
           .map(p => p.trim())
-          .filter(Boolean)
-          .join('\n\n');
+          .filter(Boolean);
+        const normalizedContent = paragraphs.join('\n\n');
+        const lastParagraph = paragraphs[paragraphs.length - 1] || '';
+
+        let seriesIdForStory = null;
+        let seriesTitleForStory = '';
+
+        if (storyMode === 'series') {
+          if (!activeSeries) {
+            seriesIdForStory = 'series-' + Date.now();
+            seriesTitleForStory = parsed.seriesTitle || `《${customElement || '奇幻森林大冒險'}》`;
+            activeSeries = {
+              id: seriesIdForStory,
+              seriesTitle: seriesTitleForStory,
+              premise: customElement || '自創可愛動物夥伴的奇幻冒險旅程',
+              age: targetAge,
+              duration: targetDuration,
+              category: targetCategory,
+              totalEpisodes: epTotal,
+              episodes: [],
+              lastEnding: ''
+            };
+            seriesList.unshift(activeSeries);
+          } else {
+            seriesIdForStory = activeSeries.id;
+            seriesTitleForStory = activeSeries.seriesTitle;
+          }
+
+          activeSeries.episodes.push({
+            epNum: epNum,
+            epTitle: parsed.title,
+            summary: parsed.summary || normalizedContent.slice(0, 120)
+          });
+          activeSeries.lastEnding = lastParagraph;
+          selectedSeriesId = activeSeries.id;
+        }
 
         const newStory = {
           id: 'story-' + Date.now(),
+          isSeries: storyMode === 'series',
+          seriesId: seriesIdForStory,
+          seriesTitle: seriesTitleForStory,
+          epNum: storyMode === 'series' ? epNum : null,
+          epTotal: storyMode === 'series' ? epTotal : null,
           title: parsed.title,
-          age: selectedOptions.age,
-          duration: selectedOptions.duration,
-          category: selectedOptions.category,
+          age: targetAge,
+          duration: targetDuration,
+          category: targetCategory,
           createdAt: dateStr,
           content: normalizedContent,
+          cliffhanger: parsed.cliffhanger || '',
           moral: parsed.moral,
           questions: parsed.questions || []
         };
 
         stories.unshift(newStory);
-        saveStoriesToStorage();
+        saveDataToStorage();
+        document.getElementById('custom-prompt').value = '';
         openReader(newStory, 'create', true);
       } catch (err) {
         errorBox.classList.remove('hidden');
@@ -578,7 +885,7 @@
       }
     }
 
-    // ==================== 閱讀器功能（含自動段落整理） ====================
+    // ==================== 閱讀器功能 ====================
     function renderFormattedContent(rawContent) {
       const bodyEl = document.getElementById('reader-body');
       bodyEl.innerHTML = '';
@@ -603,21 +910,60 @@
       document.getElementById('view-library').classList.add('hidden');
       document.getElementById('view-reader').classList.remove('hidden');
 
-      const savedToast = document.getElementById('saved-toast');
-      if (isNewlyCreated) {
-        savedToast.classList.remove('hidden');
-      } else {
-        savedToast.classList.add('hidden');
-      }
+      document.getElementById('saved-toast').classList.toggle('hidden', !isNewlyCreated);
+
+      const seriesTag = story.isSeries
+        ? `<span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-black">🎞️ 連載 ${story.epNum}/${story.epTotal} 集</span>`
+        : '';
 
       document.getElementById('reader-tags').innerHTML = `
+        ${seriesTag}
         <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${story.age}</span>
         <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${story.duration}</span>
         <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">${story.category}</span>
       `;
+
+      const subTitleEl = document.getElementById('reader-series-subtitle');
+      if (story.isSeries && story.seriesTitle) {
+        subTitleEl.textContent = `長篇連載：${story.seriesTitle}`;
+        subTitleEl.classList.remove('hidden');
+      } else {
+        subTitleEl.classList.add('hidden');
+      }
+
       document.getElementById('reader-title').textContent = story.title;
       document.getElementById('reader-date').textContent = `收錄時間：${story.createdAt}`;
       renderFormattedContent(story.content);
+
+      const cliffBox = document.getElementById('reader-cliffhanger-box');
+      if (story.isSeries && story.cliffhanger) {
+        cliffBox.classList.remove('hidden');
+        const isFinale = story.epNum === story.epTotal;
+        document.getElementById('reader-cliffhanger-title').innerHTML = isFinale
+          ? '<span>🎉</span><span>全劇終・大結局祝福</span>'
+          : '<span>🔮</span><span>下集精彩預告</span>';
+        document.getElementById('reader-cliffhanger').textContent = story.cliffhanger;
+      } else {
+        cliffBox.classList.add('hidden');
+      }
+
+      // 判斷這部連載是否還有下一集可續寫
+      const nextWrap = document.getElementById('reader-next-ep-wrap');
+      if (story.isSeries && story.seriesId) {
+        const sObj = seriesList.find(s => s.id === story.seriesId);
+        if (sObj && sObj.episodes.length < sObj.totalEpisodes && story.epNum === sObj.episodes.length) {
+          nextWrap.classList.remove('hidden');
+          const nextNum = sObj.episodes.length + 1;
+          document.getElementById('reader-next-ep-btn-text').textContent = nextNum === sObj.totalEpisodes
+            ? `🎬 繼續生成第 ${nextNum} 集（最終大結局）`
+            : `⏭️ 繼續生成第 ${nextNum} 集（共 ${sObj.totalEpisodes} 集）`;
+        } else {
+          nextWrap.classList.add('hidden');
+        }
+      } else {
+        nextWrap.classList.add('hidden');
+      }
+
       document.getElementById('reader-moral').textContent = story.moral;
 
       const qList = document.getElementById('reader-questions');
@@ -629,6 +975,14 @@
       });
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function quickGenerateNextEpisode() {
+      if (!currentStory || !currentStory.seriesId) return;
+      selectedSeriesId = currentStory.seriesId;
+      setStoryMode('series');
+      switchTab('create');
+      generateStory();
     }
 
     function setFontSize(sizeClass) {
@@ -651,19 +1005,17 @@
         showMiniToast('您的瀏覽器不支援語音朗讀功能');
         return;
       }
-
       if (isSpeaking) {
         stopSpeech();
       } else {
         if (!currentStory) return;
         window.speechSynthesis.cancel();
-
-        const fullText = `${currentStory.title}。${currentStory.content}。給寶貝的小啟示：${currentStory.moral}`;
+        const extra = currentStory.cliffhanger ? `。${currentStory.cliffhanger}` : '';
+        const fullText = `${currentStory.title}。${currentStory.content}${extra}。給寶貝的小啟示：${currentStory.moral}`;
         const utterance = new SpeechSynthesisUtterance(fullText);
         utterance.lang = 'zh-TW';
         utterance.rate = 0.88;
         utterance.pitch = 1.05;
-
         utterance.onend = () => stopSpeech();
         utterance.onerror = () => stopSpeech();
 
@@ -672,15 +1024,12 @@
         document.getElementById('tts-text').textContent = '停止朗讀';
         document.getElementById('tts-btn').classList.replace('bg-emerald-600', 'bg-rose-600');
         document.getElementById('tts-btn').classList.replace('hover:bg-emerald-700', 'hover:bg-rose-700');
-
         window.speechSynthesis.speak(utterance);
       }
     }
 
     function stopSpeech() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       isSpeaking = false;
       const btn = document.getElementById('tts-btn');
       if (btn) {
@@ -703,16 +1052,19 @@
 
     function renderLibrary() {
       const container = document.getElementById('library-list');
-      const filtered = currentFilter === '全部'
-        ? stories
-        : stories.filter(s => s.category === currentFilter);
+      let filtered = stories;
+      if (currentFilter === '長篇連載') {
+        filtered = stories.filter(s => s.isSeries);
+      } else if (currentFilter !== '全部') {
+        filtered = stories.filter(s => s.category === currentFilter);
+      }
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="bg-white p-8 rounded-3xl border border-stone-100 text-center space-y-2">
             <div class="text-4xl">📭</div>
             <p class="text-sm font-bold text-stone-700">這個分類還沒有故事喔！</p>
-            <p class="text-xs text-stone-400">快回到「✨ 生成新故事」為寶貝創作一篇吧</p>
+            <p class="text-xs text-stone-400">快回到「✨ 創作故事」為寶貝創作一篇吧</p>
           </div>
         `;
         return;
@@ -722,15 +1074,17 @@
       filtered.forEach(story => {
         const card = document.createElement('div');
         card.className = 'bg-white p-4 rounded-3xl border border-amber-100/80 shadow-sm hover:border-amber-300 transition flex items-start justify-between gap-3';
-
         const previewText = story.content.replace(/\n+/g, ' ').slice(0, 52) + '...';
+        const seriesBadge = story.isSeries
+          ? `<span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 text-[11px] font-black">🎞️ ${story.seriesTitle} (${story.epNum}/${story.epTotal})</span>`
+          : '';
 
         card.innerHTML = `
           <div class="flex-1 cursor-pointer space-y-1.5" onclick="openStoryById('${story.id}')">
             <div class="flex flex-wrap gap-1.5 items-center">
+              ${seriesBadge}
               <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold">${story.category}</span>
               <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-bold">${story.age.split(' ')[0]}</span>
-              <span class="text-[11px] text-stone-400">${story.duration.split(' ')[0]}</span>
             </div>
             <h3 class="text-base font-black text-stone-800 leading-snug">${story.title}</h3>
             <p class="text-xs text-stone-500 leading-relaxed">${previewText}</p>
@@ -746,14 +1100,12 @@
 
     function openStoryById(id) {
       const found = stories.find(s => s.id === id);
-      if (found) {
-        openReader(found, 'library', false);
-      }
+      if (found) openReader(found, 'library', false);
     }
 
     function deleteStory(id) {
       stories = stories.filter(s => s.id !== id);
-      saveStoriesToStorage();
+      saveDataToStorage();
       renderLibrary();
       showMiniToast('已從書櫃移除該篇故事');
     }
@@ -764,7 +1116,8 @@
         .split(/\n+/)
         .map(p => '  ' + p.trim())
         .join('\n\n');
-      const text = `${currentStory.title}\n\n${formattedBody}\n\n🌟 給寶貝的小啟示：\n${currentStory.moral}\n\n💬 親子互動小問題：\n${(currentStory.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}`;
+      const header = currentStory.isSeries ? `${currentStory.seriesTitle}（第 ${currentStory.epNum}/${currentStory.epTotal} 集）\n` : '';
+      const text = `${header}${currentStory.title}\n\n${formattedBody}\n\n🌟 給寶貝的小啟示：\n${currentStory.moral}\n\n💬 親子互動小問題：\n${(currentStory.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}`;
       const textarea = document.createElement('textarea');
       textarea.value = text;
       document.body.appendChild(textarea);
@@ -784,7 +1137,8 @@
           .split(/\n+/)
           .map(p => '  ' + p.trim())
           .join('\n\n');
-        return `====================================\n【第 ${idx + 1} 篇】${s.title}\n分類：${s.category} | 年齡：${s.age} | 長度：${s.duration}\n日期：${s.createdAt}\n====================================\n\n${formattedBody}\n\n🌟 給寶貝的小啟示：\n${s.moral}\n\n💬 親子互動小問題：\n${(s.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}\n\n`;
+        const seriesInfo = s.isSeries ? `連載：${s.seriesTitle}（第 ${s.epNum}/${s.epTotal} 集） | ` : '';
+        return `====================================\n【第 ${idx + 1} 篇】${s.title}\n${seriesInfo}分類：${s.category} | 年齡：${s.age} | 長度：${s.duration}\n日期：${s.createdAt}\n====================================\n\n${formattedBody}\n\n🌟 給寶貝的小啟示：\n${s.moral}\n\n💬 親子互動小問題：\n${(s.questions || []).map((q, i) => `${i + 1}. ${q}`).join('\n')}\n\n`;
       }).join('\n');
 
       const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
@@ -798,28 +1152,19 @@
     }
 
     // ==================== 設定與提示框 ====================
-    function openSettingsModal() {
-      document.getElementById('settings-modal').classList.remove('hidden');
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
-    }
-
+    function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
     function saveApiKey() {
       const val = document.getElementById('user-api-key').value.trim();
       localStorage.setItem(API_KEY_STORAGE, val);
       closeSettingsModal();
       showMiniToast(val ? '已儲存 Gemini API Key！' : '已清除自訂金鑰');
     }
-
     function showMiniToast(msg) {
       const toast = document.getElementById('mini-toast');
       toast.textContent = msg;
       toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2400);
+      setTimeout(() => toast.classList.add('hidden'), 2400);
     }
   </script>
 </body>
