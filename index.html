@@ -516,35 +516,35 @@
       // 優先使用環境自動注入的空字串金鑰；若部署於外部手機則讀取使用者儲存的金鑰
       const userSavedKey = localStorage.getItem(API_KEY_STORAGE) || '';
       const apiKey = userSavedKey;
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
-
+      const models = ['gemini-3.8-flash-lite', 'gemini-2.5-flash-lite'];
       const payload = {
-        contents: [{ parts: [{ text: userPrompt }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        generationConfig: {
-          responseMimeType: 'application/json',
-          maxOutputTokens: 2048,
-          thinkingConfig: { thinkingBudget: 0 },
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              title: { type: 'STRING' },
-              content: { type: 'STRING' },
-              moral: { type: 'STRING' },
-              questions: {
-                type: 'ARRAY',
-                items: { type: 'STRING' }
-              }
-            },
-            required: ['title', 'content', 'moral', 'questions']
-          }
-        }
-      };
+         contents: [{ parts: [{ text: userPrompt }] }],
+           systemInstruction: { parts: [{ text: systemPrompt }] },
+           generationConfig: {
+           responseMimeType: 'application/json',
+           maxOutputTokens: 2048,
+           thinkingConfig: { thinkingBudget: 0 }
+           }
+           };
 
-      try {
-        const result = await fetchGeminiWithRetry(apiUrl, payload);
-        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('未能取得故事內容，請再試一次。');
+     try {
+     let rawText = '';
+     let lastErr = '';
+     for (const model of models) {
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+       });
+    const result = await response.json();
+    if (response.ok) {
+      rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (rawText) break;
+    }
+    lastErr = result?.error?.message || `HTTP ${response.status}`;
+  }
+  if (!rawText) throw new Error(lastErr || '未能取得故事內容，請再試一次。');
 
         const parsed = JSON.parse(rawText);
         const now = new Date();
