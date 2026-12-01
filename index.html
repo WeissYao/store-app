@@ -501,7 +501,7 @@
         : `請創作一篇全新的動物或大自然角色兒童寓言故事，主角請有可愛的名字與鮮明的性格。`;
 
       const apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
-      const models = ['gemini-3.8-flash-lite', 'gemini-2.5-flash-lite'];
+      const models = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
       const payload = {
         contents: [{ parts: [{ text: userPrompt }] }],
         systemInstruction: { parts: [{ text: systemPrompt }] },
